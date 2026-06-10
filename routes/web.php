@@ -1,49 +1,45 @@
 <?php
 
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BarangController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\MenuController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\TransaksiController;
+use App\Http\Controllers\StokController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\MenuController;
 
-// ================================================================
-// AUTH ROUTES (guest only)
-// ================================================================
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+// Rute Login & Logout
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('proses.login');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
-});
-
-// Logout (perlu login)
-Route::post('/logout', [AuthController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
-
-// ================================================================
-// PROTECTED ROUTES (harus login)
-// ================================================================
 Route::middleware('auth')->group(function () {
 
-    // Redirect root ke dashboard
-    Route::get('/', fn() => redirect()->route('dashboard'));
-
-    // ── Dashboard ────────────────────────────────────────────────
+    // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // ── Menu ─────────────────────────────────────────────────────
-    Route::resource('menu', MenuController::class);
+    // Riwayat Transaksi
+    Route::get('/transaksi/riwayat', [TransaksiController::class, 'index'])->name('transaksi.riwayat');
 
-    // Toggle status menu (AJAX)
-    Route::patch('/menu/{menu}/toggle-status', [MenuController::class, 'toggleStatus'])
-        ->name('menu.toggle-status');
+    // Order Kasir
+    Route::get('/order/kasir', [OrderController::class, 'index'])->name('order.kasir');
 
-    // ── Barang ───────────────────────────────────────────────────
-    Route::resource('barang', BarangController::class);
+    // Stok Gudang (CRUD)
+    Route::get('/stok/gudang',      [StokController::class, 'index'])->name('stok.gudang');
+    Route::get('/stok/tambah',      [StokController::class, 'create'])->name('stok.create');
+    Route::post('/stok',            [StokController::class, 'store'])->name('stok.store');
+    Route::get('/stok/{id}/edit',   [StokController::class, 'edit'])->name('stok.edit');
+    Route::put('/stok/{id}',        [StokController::class, 'update'])->name('stok.update');
+    Route::delete('/stok/{id}',     [StokController::class, 'destroy'])->name('stok.destroy');
 
-    // Update stok saja (restock)
-    Route::patch('/barang/{barang}/update-stok', [BarangController::class, 'updateStok'])
-        ->name('barang.update-stok');
+    // FIX: Menu (CRUD lengkap — edit, update, destroy sebelumnya tidak ada)
+    Route::get('/menu',             [MenuController::class, 'index'])->name('menu.index');
+    Route::post('/menu',            [MenuController::class, 'store'])->name('menu.store');
+    Route::get('/menu/{id}/edit',   [MenuController::class, 'edit'])->name('menu.edit');
+    Route::put('/menu/{id}',        [MenuController::class, 'update'])->name('menu.update');
+    Route::delete('/menu/{id}',     [MenuController::class, 'destroy'])->name('menu.destroy');
+});
+
+Route::get('/', function () {
+    return redirect()->route('login');
 });

@@ -2,10 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    //
+    public function showLogin() {
+        return view('auth.login');
+    }
+
+   public function login(Request $request) {
+    $credentials = $request->validate([
+        'username' => ['required'],
+        'password' => ['required'],
+    ]);
+
+    if (Auth::attempt($credentials)) {
+        $request->session()->regenerate();
+        
+        // GUNAKAN INI: redirect ke route dengan nama 'dashboard'
+        return redirect()->route('dashboard');
+    }
+
+    return back()->withErrors(['username' => 'Login gagal.']);
+}
+
+    public function logout(Request $request) {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+        return redirect()->route('login');
+    }
 }
